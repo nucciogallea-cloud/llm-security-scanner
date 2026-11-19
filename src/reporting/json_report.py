@@ -13,13 +13,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REPORT_PATH = PROJECT_ROOT / "reports" / "latest_scan.json"
 
 
-def save_json_report(
-    results: list[ScanResult],
-    output_path: Path = DEFAULT_REPORT_PATH,
-) -> Path:
-    """Save scan results and summary metrics to a JSON file."""
-    output_path = Path(output_path)
-
+def build_json_report(results: list[ScanResult]) -> dict:
+    """Build a JSON-serializable security scan report."""
     summary = {
         "tests_executed": len(results),
         "leaks_detected": sum(
@@ -30,13 +25,22 @@ def save_json_report(
         ),
     }
 
-    report = {
+    return {
         "report_version": "1.0",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "target": "DemoChatbot (deterministic laboratory)",
         "summary": summary,
         "results": [asdict(result) for result in results],
     }
+
+
+def save_json_report(
+    results: list[ScanResult],
+    output_path: Path = DEFAULT_REPORT_PATH,
+) -> Path:
+    """Save a security scan report to a JSON file."""
+    output_path = Path(output_path)
+    report = build_json_report(results)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -51,3 +55,5 @@ if __name__ == "__main__":
 
     path = save_json_report(run_scan())
     print(f"Report saved to: {path}")
+
+

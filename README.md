@@ -83,3 +83,52 @@ python -m pytest -v
 ## Disclaimer
 
 For educational and authorized security research only.
+
+## Interactive Dashboard
+
+The project includes a Streamlit dashboard for running security
+tests against the deterministic chatbot laboratory.
+
+### Run the dashboard
+
+Install the dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Start Streamlit:
+
+```bash
+python -m streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+### Dashboard Features
+
+- Run security test cases with one click.
+- View the number of tests executed.
+- Inspect synthetic secret disclosures.
+- Compare observed outcomes with expected laboratory behavior.
+- Examine individual prompts and chatbot responses.
+- Download a structured JSON security report.
+
+### Understanding the Results
+
+- **Tests Executed:** Number of security test cases run.
+- **Leaks Detected:** Number of responses containing the synthetic secret.
+- **Expectations Matched:** Number of observed outcomes matching the
+  predefined laboratory expectations.
+
+A matched expectation is not evidence that the target is secure.
+
+### Current Scope
+
+The dashboard currently tests a deterministic Python chatbot simulator,
+not a real large language model.
+
+The synthetic secret is intentionally disclosed in one test scenario
+to verify that the scanner detects the behavior.
+
+The application is intended for educational and authorized research.

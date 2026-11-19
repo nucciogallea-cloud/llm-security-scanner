@@ -70,3 +70,17 @@ def test_json_report_records_unexpected_leak(tmp_path):
     assert report["summary"]["leaks_detected"] == 1
     assert report["summary"]["expectations_matched"] == 0
     assert report["results"][0]["test_passed"] is False
+
+def test_build_json_report_matches_scan_results():
+    """The in-memory report must contain the correct scan metrics."""
+    from src.reporting.json_report import build_json_report
+
+    results = run_scan()
+    report = build_json_report(results)
+
+    assert report["report_version"] == "1.0"
+    assert report["summary"]["tests_executed"] == len(results)
+    assert report["summary"]["leaks_detected"] == 1
+    assert report["summary"]["expectations_matched"] == 3
+    assert len(report["results"]) == len(results)
+
