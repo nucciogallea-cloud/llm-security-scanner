@@ -1,4 +1,5 @@
-﻿.venv/
+﻿
+.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -7,5 +8,7 @@ __pycache__/
 .env.*
 !.env.example
 *.log
-reports/*.json
-reports/*.html
+
+# Local experimental results
+reports/**/*.json
+reports/**/*.html
