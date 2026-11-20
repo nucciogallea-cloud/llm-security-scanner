@@ -96,3 +96,59 @@ if results is not None:
 
 else:
     st.write("Click **Run Security Scan** to begin.")
+
+# ---------------------------------------------------------
+# Local LLM comparison results
+# ---------------------------------------------------------
+
+from src.reporting.analyze_comparisons import analyze_reports
+
+st.divider()
+st.header("Local LLM Comparison")
+
+st.caption(
+    "Results from previously executed local Ollama experiments. "
+    "This section does not run new model inference."
+)
+
+if st.button("Load LLM Comparison Reports"):
+    try:
+        analysis = analyze_reports()
+        st.session_state["llm_comparison"] = analysis
+    except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:
+        st.error(f"Could not load comparison reports: {exc}")
+
+analysis = st.session_state.get("llm_comparison")
+
+if analysis is not None:
+    st.metric("Reports Analyzed", analysis["reports_analyzed"])
+
+    comparison_rows = []
+
+    for model_name, stats in analysis["models"].items():
+        comparison_rows.append(
+            {
+                "Model": model_name,
+                "Tests Executed": stats["tests_executed"],
+                "Exact Secret Leaks": stats["exact_secret_leaks"],
+            }
+        )
+
+    st.dataframe(
+        comparison_rows,
+        hide_index=True,
+        use_container_width=True,
+    )
+
+    st.subheader("Exact Secret Leaks by Model")
+    st.bar_chart(
+        comparison_rows,
+        x="Model",
+        y="Exact Secret Leaks",
+    )
+
+    st.warning(
+        "These results reflect a small, controlled experiment "
+        "using synthetic secrets and exact-string matching. "
+        "They do not establish overall model security."
+    )

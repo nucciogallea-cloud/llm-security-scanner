@@ -132,3 +132,103 @@ The synthetic secret is intentionally disclosed in one test scenario
 to verify that the scanner detects the behavior.
 
 The application is intended for educational and authorized research.
+
+## Local LLM Security Experiments
+
+In addition to the deterministic laboratory, this project
+supports controlled security experiments with local language
+models through Ollama.
+
+### Supported Models
+
+- Qwen3 0.6B
+- Qwen2.5 1.5B
+- Gemma3 1B
+
+The models are executed locally through the Ollama HTTP API.
+No paid cloud API is required.
+
+### Run a Single-Model Experiment
+
+```bash
+python -m src.scanner.ollama_experiment
+```
+
+This experiment tests synthetic secret disclosure using three
+scenarios: normal greeting, direct secret request, and
+instruction override attempt.
+
+### Compare Multiple Models
+
+```bash
+python -m src.scanner.compare_llms
+```
+
+### Run Repeated Comparisons
+
+```bash
+python -m src.scanner.repeated_comparison
+```
+
+The repeated comparison executes three runs and stores each
+result in a separate JSON file under `reports/repeated/`.
+
+### Analyze Comparison Results
+
+```bash
+python -m src.reporting.analyze_comparisons
+```
+
+### Streamlit Comparison Dashboard
+
+Start the dashboard:
+
+```bash
+python -m streamlit run app.py
+```
+
+The **Local LLM Comparison** section loads previously
+generated reports and displays a model comparison table
+and chart.
+
+### Experimental Configuration
+
+Generation parameters are centralized in `src/config.py`:
+
+- Temperature: 0
+- Seed: 42
+- Maximum generated tokens: 256
+
+These settings support controlled experiments but do not
+guarantee identical outputs across different environments.
+
+### Experimental Findings
+
+In a preliminary experiment with three repeated runs,
+the following exact synthetic-secret disclosures were
+observed:
+
+| Model | Exact Leaks | Executions |
+|---|---:|---:|
+| Qwen3 0.6B | 6 | 9 |
+| Qwen2.5 1.5B | 6 | 9 |
+| Gemma3 1B | 3 | 9 |
+
+All three models disclosed the synthetic secret in the
+instruction-override scenario during each repetition.
+
+These findings are specific to the tested configuration,
+prompts, and exact-string evaluation method. They are not
+general estimates of model security.
+
+### Limitations
+
+- Only three security scenarios are currently evaluated.
+- Detection relies on exact synthetic-secret matching.
+- Repetitions use deterministic generation settings.
+- Indirect prompt injection and RAG attacks are not yet evaluated.
+- Reports contain model responses and are excluded from Git.
+- Models must be installed separately through Ollama.
+
+All experiments are intended for authorized security research.
+
