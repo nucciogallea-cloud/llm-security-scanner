@@ -7,10 +7,12 @@ from pathlib import Path
 
 from src.scanner.compare_llms import compare_models
 from src.config import GENERATION_OPTIONS
+from src.campaign import CAMPAIGN_ID, CAMPAIGN_VERSION
+from src.experiment_fingerprint import get_experiment_fingerprint
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-REPORT_DIR = PROJECT_ROOT / "reports" / "repeated"
+REPORT_DIR = PROJECT_ROOT / "reports" / "repeated" / CAMPAIGN_ID
 
 REPETITIONS = 3
 
@@ -37,6 +39,9 @@ def run_repeated_comparison(repetitions: int = REPETITIONS):
 
         report = {
             "experiment_type": "repeated_llm_comparison",
+            "campaign_id": CAMPAIGN_ID,
+            "campaign_version": CAMPAIGN_VERSION,
+            "configuration_fingerprint": get_experiment_fingerprint(),
             "run_number": run_number,
             "generated_at_utc": timestamp.isoformat(),
             "generation_options": GENERATION_OPTIONS,

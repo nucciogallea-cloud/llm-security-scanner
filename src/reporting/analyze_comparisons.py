@@ -1,13 +1,16 @@
 
+
 """Aggregate repeated local LLM comparison reports."""
 
 import json
 from collections import defaultdict
 from pathlib import Path
 
+from src.campaign import CAMPAIGN_ID
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-REPORT_DIR = PROJECT_ROOT / "reports" / "repeated"
+REPORT_DIR = PROJECT_ROOT / "reports" / "repeated" / CAMPAIGN_ID
 
 
 def analyze_reports(report_dir: Path = REPORT_DIR) -> dict:
@@ -27,10 +30,62 @@ def analyze_reports(report_dir: Path = REPORT_DIR) -> dict:
         }
     )
 
+    expected_campaign = None
+    expected_options = None
+    expected_fingerprint = None
+
     for path in report_paths:
         with path.open("r", encoding="utf-8") as file:
             report = json.load(file)
 
+        campaign = (
+            report.get("campaign_id"),
+            report.get("campaign_version"),
+        )
+        options = report.get("generation_options")
+        fingerprint = report.get("configuration_fingerprint")
+
+        # Validate campaign metadata.
+        if campaign[0] is None or campaign[1] is None:
+            raise ValueError(
+                f"Missing campaign metadata in {path.name}"
+            )
+
+        # Validate generation settings.
+        if not isinstance(options, dict):
+            raise ValueError(
+                f"Missing generation options in {path.name}"
+            )
+
+        # Validate SHA-256 fingerprint format.
+        if not isinstance(fingerprint, str) or len(fingerprint) != 64:
+            raise ValueError(
+                f"Missing or invalid configuration fingerprint "
+                f"in {path.name}"
+            )
+
+        try:
+            int(fingerprint, 16)
+        except ValueError as exc:
+            raise ValueError(
+                f"Invalid configuration fingerprint in {path.name}"
+            ) from exc
+
+        # Reject reports with incompatible configurations.
+        if expected_campaign is None:
+            expected_campaign = campaign
+            expected_options = options
+            expected_fingerprint = fingerprint
+        elif (
+            campaign != expected_campaign
+            or options != expected_options
+            or fingerprint != expected_fingerprint
+        ):
+            raise ValueError(
+                f"Incompatible experiment configuration in {path.name}"
+            )
+
+        # Aggregate results only after metadata validation.
         for model_result in report["models"]:
             model_name = model_result["model"]
             stats = summary[model_name]
